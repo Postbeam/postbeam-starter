@@ -60,9 +60,9 @@ jobs:
           differs=$(jq -r --slurpfile m .claude-plugin/plugin.json '
             $m[0] as $manifest
             | .plugins[] | select(.source == "./") as $entry
-            | (["version"] + ($entry | keys) | unique[]) as $key
-            | select(($manifest | has($key)) and $manifest[$key] != $entry[$key])
-            | $key
+            | (["version"] + ($entry | keys) | unique[]) as $field
+            | select(($manifest | has($field)) and $manifest[$field] != $entry[$field])
+            | $field
           ' .claude-plugin/marketplace.json)
           if [ -n "$differs" ]; then
             echo "::error file=.claude-plugin/marketplace.json::differs from .claude-plugin/plugin.json in:" $differs
@@ -93,7 +93,7 @@ jobs:
             echo "::error file=.mcp.json::connectors hosted by Anthropic are refused by the Claude directory for unverified organizations"
             exit 1
           fi
-          extra=$(jq -r '.mcpServers | to_entries[] | .key as $name | .value | keys[] | select(. != "type" and . != "url") | "\($name).\(.)"' .mcp.json)
+          extra=$(jq -r '.mcpServers as $servers | $servers | keys[] as $name | $servers[$name] | keys[] | select(. != "type" and . != "url") | "\($name).\(.)"' .mcp.json)
           if [ -n "$extra" ]; then
             echo "::error file=.mcp.json::connectors may set only type and url, found:" $extra
             exit 1
@@ -109,9 +109,9 @@ jobs:
               continue
             fi
             front=$(awk 'NR > 1 && $0 == "---" { exit } NR > 1 { print }' "$f")
-            for key in name description; do
-              if ! printf '%s\n' "$front" | grep -qE "^$key: *[^ ]"; then
-                echo "::error file=$f::frontmatter is missing '$key'"
+            for field in name description; do
+              if ! printf '%s\n' "$front" | grep -qE "^$field: *[^ ]"; then
+                echo "::error file=$f::frontmatter is missing '$field'"
                 status=1
               fi
             done
