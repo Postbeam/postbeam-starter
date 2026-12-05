@@ -2,6 +2,12 @@
 
 All notable changes to Postbeam Starter. Versions follow [semantic versioning](https://semver.org), and each release is tagged `v{version}`.
 
+## [1.3.1] - 2026-12-04
+
+### Changed
+
+- The checks no longer use a variable called `key` for a manifest field name. The Claude plugin directory read it as a credential taken from the user's machine and refused 1.3.0. Nothing in the plugin, the skill or the connectors changed.
+
 ## [1.3.0] - 2026-11-18
 
 ### Added
